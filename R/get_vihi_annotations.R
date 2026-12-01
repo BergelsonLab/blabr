@@ -511,4 +511,6 @@ check_intervals_for_tier <- function(){
         TRUE ~ "in_progress"
       ),
     )
+  
+  return(interval_groups_check)
 }
