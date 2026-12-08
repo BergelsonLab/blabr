@@ -471,33 +471,65 @@ check_intervals_for_tier <- function(){
       cds_anno = (xds == "C"),
       cds_error = (xds == "C" & is.na(cds)),
       interqual_anno = !participant %in% c("CHI", "EE1"),
-      interqual_error = (!participant %in% c("CHI", "EE1")) & (is.na(utt) | is.na(inq))
-    ) %>% 
+      interqual_error = (!participant %in% c("CHI", "EE1")) & (is.na(utt) | is.na(inq)),
+      babbling_anno = (participant == "CHI" & vcm == "C"),
+      babbling_error = participant == "CHI" & vcm == "C" & (transcription == "0." | is.na(transcription)),
+      rep_anno = (lex == "W"),
+      rep_error = (lex == "W" & is.na(rep))
+    ) 
+  
+  intervals_with_error <- annotations_with_errors %>% 
     group_by(eaf_filename, code_num) %>% 
     # i need to calculate total number of anno that SHOULD be filled out, and number of anno that is not
     summarize(
       cds_count = sum(cds_anno, na.rm = TRUE), 
       cds_error = sum(cds_error, na.rm = TRUE), 
       interqual_count = sum(interqual_anno, na.rm = TRUE),
-      interqual_error = sum(interqual_error, na.rm = TRUE)
+      interqual_error = sum(interqual_error, na.rm = TRUE),
+      babbling_count = sum(babbling_anno, na.rm = TRUE),
+      babbling_error = sum(babbling_error, na.rm = TRUE),
+      rep_count = sum(rep_anno, na.rm = TRUE),
+      rep_error = sum(rep_error, na.rm = TRUE)
     ) %>% 
     mutate(
       cds_tier = case_when(
-        cds_count != 0 & cds_error == 0 ~ "finished",
+        cds_count == 0 | is.na(cds_count) ~ "finished",
+        cds_count != 0 & (cds_error == 0 | is.na(cds_error)) ~ "finished",
         cds_count != 0 & cds_error < cds_count ~ "in_progress",
         TRUE ~ "not_started"
       ),
       interqual = case_when(
-        interqual_count != 0 & interqual_error == 0 ~ "finished",
+        interqual_count == 0 | is.na(interqual_count) ~ "finished",
+        interqual_count != 0 & (interqual_error == 0 | is.na(interqual_error)) ~ "finished",
         interqual_count != 0 & interqual_error < interqual_count ~ "in_progress",
+        TRUE ~ "not_started"
+      ),
+      babbling = case_when(
+        babbling_count == 0 | is.na(babbling_count) ~ "finished",
+        babbling_count != 0 & (babbling_error == 0 | is.na(babbling_error)) ~ "finished",
+        babbling_count != 0 & babbling_error < babbling_count ~ "in_progress",
+        TRUE ~ "not_started"
+      ),
+      repetition = case_when(
+        rep_count == 0 | is.na(rep_count) ~ "finished",
+        rep_count != 0 & (rep_error == 0 | is.na(rep_error)) ~ "finished",
+        rep_count != 0 & rep_error < rep_count ~ "in_progress",
         TRUE ~ "not_started"
       )
     ) %>% 
-    select(eaf_filename, code_num, cds_tier, interqual)
+    select(eaf_filename, code_num, cds_tier, interqual, babbling, repetition)
   
-  interval_groups_check <- intervals %>% 
+  interval_check <- intervals %>% 
     filter(sampling_type %in% c("initial", "random") | is_top_5_high_vol) %>% 
-    left_join(annotations_with_errors, by = c("eaf_filename", "code_num")) %>% 
+    left_join(intervals_with_error, by = c("eaf_filename", "code_num")) %>% 
+    mutate(
+      cds_tier = ifelse(is_silent == "Y", "finished", cds_tier),
+      interqual = ifelse(is_silent == "Y", "finished", interqual),
+      babbling = ifelse(is_silent == "Y", "finished", babbling),
+      repetition = ifelse(is_silent == "Y", "finished", repetition)
+    )
+  
+  interval_groups_check <- interval_check %>% 
     group_by(eaf_filename, sampling_type) %>%
     summarize(
       cds_tier = case_when(
@@ -510,7 +542,16 @@ check_intervals_for_tier <- function(){
         all(interqual == "finished") ~ "finished",
         TRUE ~ "in_progress"
       ),
+      babbling = case_when(
+        all(babbling == "not_started" | is.na(babbling)) ~ "not_started",
+        all(babbling == "finished") ~ "finished",
+        TRUE ~ "in_progress"
+      ),
+      repetition = case_when(
+        all(repetition == "not_started" | is.na(repetition)) ~ "not_started",
+        all(repetition == "finished") ~ "finished",
+        TRUE ~ "in_progress"
+      )
     )
-  
   return(interval_groups_check)
 }
