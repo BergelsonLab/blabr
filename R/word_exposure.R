@@ -32,28 +32,47 @@ wrangle_word_exposure <- function(df, with_metadata=FALSE) {
       names_sep = "_"
     ) %>%
     dplyr::mutate(
-      original_rating = rating,
-      rating = suppressWarnings(as.numeric(rating)),
-      error = ifelse(
-        !is.na(original_rating) & is.na(rating),
-        paste0("Non-numeric value: '", original_rating, "'"),
+      converted_rating = suppressWarnings(as.numeric(rating)),
+      error_rating = ifelse(
+        !is.na(rating) & is.na(converted_rating),
+        paste0("Non-numeric value: '", rating, "'"),
         NA_character_
       ),
       rating = ifelse(
-        !is.na(error),
-        original_rating,
-        rating
+        !is.na(error_rating),
+        rating,
+        converted_rating
       )
     ) %>%
-    dplyr::select(-original_rating)
+    dplyr::select(-converted_rating)
+  
+  # TODO: This works, and theoretically I could just coalesce date_error and rating_error
+  # HOWEVER, rating_error is a value of each item, which date_error is a value of the entire response. 
+  # And it'll appear for every item in that response, which is not ideal. So I need to figure out a better way to handle this prolly
+  #
+  # metadata_df <- metadata_df %>% 
+  #   dplyr::mutate(
+  #     converted_date = suppressWarnings(lubridate::parse_date_time(date, c("mdy"))),
+  #     date_error = ifelse(
+  #       is.na(converted_date) & !is.na(date), 
+  #       paste0("Badly formatted date value: '", date, "'"),
+  #       NA_character_
+  #     ),
+  #     date = ifelse(
+  #       !is.na(date_error),
+  #       date,
+  #       converted_date
+  #     )
+  #   )  %>% 
+  #   dplyr::select(-converted_date)
 
   errors <- wrangled_df %>%
-    dplyr::filter(!is.na(error))
+    dplyr::filter(!is.na(error_rating))
 
   if (nrow(errors) > 0) {
     warning("There are non-numeric values in the rating column. Please check the 'error' column for details.")
   } else {
-    wrangled_df <- wrangled_df %>% dplyr::select(-error)
+    wrangled_df <- wrangled_df %>% dplyr::select(-error_rating)
   }
 
   if (with_metadata) {
