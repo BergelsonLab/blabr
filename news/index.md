@@ -1,5 +1,26 @@
 # Changelog
 
+## blabr 0.26.10
+
+### Fixed
+
+- Fix
+  [`get_seedlings_cdi()`](http://bergelsonlab.com/blabr/reference/get_seedlings_cdi.md)
+  bug – first gestures had the wrong value for scoring, and had columns
+  overlapped with games gestures
+
+- Rework the logic of warnings between
+  [`get_cdi_spreadsheet()`](http://bergelsonlab.com/blabr/reference/get_cdi_spreadsheet.md)
+  and
+  [`get_seedlings_cdi()`](http://bergelsonlab.com/blabr/reference/get_seedlings_cdi.md),
+  so that the former has deprecation warning, while still keeping
+  warnings about missing version
+
+- Added `type` parameter to
+  [`get_seedlings_cdi()`](http://bergelsonlab.com/blabr/reference/get_seedlings_cdi.md)
+  to keep all the functionality of
+  [`get_cdi_spreadsheet()`](http://bergelsonlab.com/blabr/reference/get_cdi_spreadsheet.md)
+
 ## blabr 0.26.9
 
 ### Fixed
