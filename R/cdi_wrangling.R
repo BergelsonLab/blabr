@@ -531,10 +531,10 @@ get_seedlings_cdi <- function(version=NULL, table = c("summary", "wordlevel", "r
                             na.rm = TRUE),
           
           first_gestures = rowSums(
-            dplyr::across(Gestures_showobject:Gestures_allgone, ~.x != "Never"), 
+            dplyr::across(Gestures_showobject:Gestures_allgone, ~.x != "Not Yet"), 
                                    na.rm = TRUE),
           games_gestures = rowSums(
-            dplyr::across(Gestures_allgone:Gestures_dance, ~.x == "Yes"), 
+            dplyr::across(Gestures_peekaboo:Gestures_dance, ~.x == "Yes"), 
                                    na.rm = TRUE),
           object_gestures = rowSums(
             dplyr::across(Gestures_spoonfork:Gestures_pretendstir, ~.x == "Yes"), 
