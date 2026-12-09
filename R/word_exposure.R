@@ -50,21 +50,21 @@ wrangle_word_exposure <- function(df, with_metadata=FALSE) {
   # HOWEVER, rating_error is a value of each item, which date_error is a value of the entire response. 
   # And it'll appear for every item in that response, which is not ideal. So I need to figure out a better way to handle this prolly
   #
-  # metadata_df <- metadata_df %>% 
-  #   dplyr::mutate(
-  #     converted_date = suppressWarnings(lubridate::parse_date_time(date, c("mdy"))),
-  #     date_error = ifelse(
-  #       is.na(converted_date) & !is.na(date), 
-  #       paste0("Badly formatted date value: '", date, "'"),
-  #       NA_character_
-  #     ),
-  #     date = ifelse(
-  #       !is.na(date_error),
-  #       date,
-  #       converted_date
-  #     )
-  #   )  %>% 
-  #   dplyr::select(-converted_date)
+  metadata_df <- metadata_df %>%
+    dplyr::mutate(
+      converted_date = suppressWarnings(lubridate::parse_date_time(date, c("mdy"))),
+      date_error = ifelse(
+        is.na(converted_date) & !is.na(date),
+        paste0("Badly formatted date value: '", date, "'"),
+        NA_character_
+      ),
+      date = ifelse(
+        !is.na(date_error),
+        date,
+        converted_date
+      )
+    )  %>%
+    dplyr::select(-converted_date)
 
   errors <- wrangled_df %>%
     dplyr::filter(!is.na(error_rating))
