@@ -470,11 +470,12 @@ get_vocab_score <- function(data, cdi_type, remove_incomplete = T) {
 #' table and only vocabulary items for `wordlevel` table. If 
 #' `FALSE`, will include gestures-related items.  If you select `raw` table, all 
 #' items will be included regardless of this variable. 
+#' @param type "feather" or "csv". defaults to "feather"
 #' 
 #' @return A dataframe of the wrangled CDI output according to the parameters
 #' @export
 #' 
-get_seedlings_cdi <- function(version=NULL, table = c("summary", "wordlevel", "raw"), justWord = TRUE) {
+get_seedlings_cdi <- function(version=NULL, table = c("summary", "wordlevel", "raw"), justWord = TRUE,  type="feather") {
 
   table <- match.arg(table)
   
@@ -482,10 +483,13 @@ get_seedlings_cdi <- function(version=NULL, table = c("summary", "wordlevel", "r
                      "Date_Completed", "AgeMonthUncorrected", "SeedlingsFinalSample", 
                      "Relation_to_child", "Child_gender") 
                       # Does not include CDIcomp and CDIprod
-  
-  cdi_raw <- get_cdi_spreadsheet(version=version) %>% 
-    dplyr::select(dplyr::all_of(demographic_cols), CDIcomp, CDIprod, dplyr::everything())
-  
+  if (is.null(version)) {
+    cdi_raw <- get_cdi_spreadsheet(version=version, type=type) %>% 
+      dplyr::select(dplyr::all_of(demographic_cols), CDIcomp, CDIprod, dplyr::everything())
+  } else {
+    cdi_raw <- suppressWarnings(get_cdi_spreadsheet(version=version, type=type)) %>% 
+      dplyr::select(dplyr::all_of(demographic_cols), CDIcomp, CDIprod, dplyr::everything())
+  }
   if (table == "raw") {
     return(cdi_raw)
   }

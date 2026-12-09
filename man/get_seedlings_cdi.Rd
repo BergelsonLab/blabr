@@ -7,7 +7,8 @@
 get_seedlings_cdi(
   version = NULL,
   table = c("summary", "wordlevel", "raw"),
-  justWord = TRUE
+  justWord = TRUE,
+  type = "feather"
 )
 }
 \arguments{
@@ -34,6 +35,8 @@ CDIcomp, CDIprod. Is not affected by \code{justWord} parameters.
 table and only vocabulary items for \code{wordlevel} table. If
 \code{FALSE}, will include gestures-related items.  If you select \code{raw} table, all
 items will be included regardless of this variable.}
+
+\item{type}{"feather" or "csv". defaults to "feather"}
 }
 \value{
 A dataframe of the wrangled CDI output according to the parameters
