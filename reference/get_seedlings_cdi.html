@@ -41,7 +41,8 @@
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">get_seedlings_cdi</span><span class="op">(</span></span>
 <span>  version <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  table <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"summary"</span>, <span class="st">"wordlevel"</span>, <span class="st">"raw"</span><span class="op">)</span>,</span>
-<span>  justWord <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  justWord <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  type <span class="op">=</span> <span class="st">"feather"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -75,6 +76,10 @@ CDIcomp, CDIprod. Is not affected by <code>justWord</code> parameters.</p></li>
 table and only vocabulary items for <code>wordlevel</code> table. If
 <code>FALSE</code>, will include gestures-related items.  If you select <code>raw</code> table, all
 items will be included regardless of this variable.</p></dd>
+
+
+<dt id="arg-type">type<a class="anchor" aria-label="anchor" href="#arg-type"></a></dt>
+<dd><p>"feather" or "csv". defaults to "feather"</p></dd>
 
 </dl></div>
     <div class="section level2">

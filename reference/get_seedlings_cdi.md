@@ -9,7 +9,8 @@ summary values)
 get_seedlings_cdi(
   version = NULL,
   table = c("summary", "wordlevel", "raw"),
-  justWord = TRUE
+  justWord = TRUE,
+  type = "feather"
 )
 ```
 
@@ -47,6 +48,10 @@ get_seedlings_cdi(
   table and only vocabulary items for `wordlevel` table. If `FALSE`,
   will include gestures-related items. If you select `raw` table, all
   items will be included regardless of this variable.
+
+- type:
+
+  "feather" or "csv". defaults to "feather"
 
 ## Value
 
